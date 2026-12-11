@@ -1,3 +1,5 @@
+import { home as ruHome } from "./locales/ru/home.ts";
+import { home as enHome } from "./locales/en/home.ts";
 import { settings as ruSettings } from "./locales/ru/settings.ts";
 import { settings as enSettings } from "./locales/en/settings.ts";
 import type { Locale } from "./locale.ts";
@@ -6,8 +8,8 @@ import { common as enCommon } from "./locales/en/common.ts";
 import { common as ruCommon } from "./locales/ru/common.ts";
 import { formatNumber } from "./format.ts";
 
-export const en = { ...enCommon, ...enSettings };
-export const ru = { ...ruCommon, ...ruSettings } satisfies TranslationOf<typeof en>;
+export const en = { ...enCommon, ...enSettings, ...enHome };
+export const ru = { ...ruCommon, ...ruSettings, ...ruHome } satisfies TranslationOf<typeof en>;
 export type MessageKey = keyof typeof en;
 
 export function createTranslator(locale: Locale, translations: Partial<TranslationOf<typeof en>> = ru) {
