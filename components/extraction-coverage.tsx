@@ -1,5 +1,8 @@
 "use client";
 
+import { useI18n } from "./i18n/provider.tsx";
+import { createTranslator } from "@/src/core";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useActivity } from "@/components/activity-dock";
 import { usePopoverDismiss } from "@/components/popover-dismiss";
@@ -45,6 +48,8 @@ export interface SessionCoverage {
 
 /** One session's coverage read — null on transport/404 (callers render
  *  nothing rather than a fake zero; the honest-render doctrine). */
+const english = createTranslator("en");
+
 async function fetchCoverage(chatId: string): Promise<SessionCoverage | null> {
 	try {
 		const res = await fetch(`/api/chats/${encodeURIComponent(chatId)}`);
@@ -90,7 +95,7 @@ export type RequestExtractResult =
  *  200 nothing uncovered → { ok: true, started: false, running: false }
  *  409 already running (benign) → { ok: true, started: false, running: true }
  *  4xx/5xx/network → { ok: false, error } */
-export async function requestExtract(chatId: string): Promise<RequestExtractResult> {
+export async function requestExtract(chatId: string, t = english): Promise<RequestExtractResult> {
 	try {
 		const res = await fetch("/api/graph/coverage/extract", {
 			method: "POST",
@@ -113,10 +118,10 @@ export async function requestExtract(chatId: string): Promise<RequestExtractResu
 		const message =
 			typeof body?.error === "string" && body.error.trim().length > 0
 				? body.error
-				: "Could not start extraction.";
+				: t("activity.startError");
 		return { ok: false, error: message };
 	} catch {
-		return { ok: false, error: "Could not reach the server to start extraction." };
+		return { ok: false, error: t("activity.connectionError") };
 	}
 }
 
@@ -170,6 +175,7 @@ export function CoverageMenuBlock({ chatId }: { chatId: string }) {
 }
 
 function SessionCoverageMenu({ chatId }: { chatId: string }) {
+	const { t } = useI18n();
 	const { feed, refresh: refreshActivity } = useActivity();
 	const [coverage, setCoverage] = useState<SessionCoverage | null>(null);
 	const lastCoverageRef = useRef<SessionCoverage | null>(null);
@@ -228,7 +234,7 @@ function SessionCoverageMenu({ chatId }: { chatId: string }) {
 		setStatusReadFailed(false);
 		setExtracting(true);
 		try {
-			const result = await requestExtract(chatId);
+			const result = await requestExtract(chatId, t);
 			if (result.ok && result.running) refreshActivity();
 			if (!mountedRef.current) return;
 			// Reconcile against authoritative coverage, including fast failures.
@@ -246,7 +252,7 @@ function SessionCoverageMenu({ chatId }: { chatId: string }) {
 		<CoverageMenuBody
 			coverage={coverage}
 			extracting={extracting}
-			error={actionError ?? (statusReadFailed ? "Could not refresh extraction status." : null)}
+			error={actionError ?? (statusReadFailed ? t("activity.refreshError") : null)}
 			onExtract={() => void onExtract()}
 		/>
 	);
@@ -267,6 +273,7 @@ export function CoverageMenuBody({
 	error?: string | null;
 	onExtract: () => void;
 }) {
+	const { t } = useI18n();
 	const busy = coverage.running || extracting;
 	const complete = coverage.uncoveredTokens === 0 && coverage.uncoveredCount === 0;
 	const visibleError = !busy ? (error ?? coverage.lastError ?? null) : null;
@@ -275,17 +282,17 @@ export function CoverageMenuBody({
 			{busy ? (
 				<span className="flex items-center gap-1.5 text-muted-foreground" data-testid="ctx-coverage-running">
 					<span className="size-1.5 animate-pulse rounded-full bg-foreground/70" aria-hidden />
-					extracting…
+					{t("activity.progress")}
 				</span>
 			) : complete ? (
-				<span className="text-muted-foreground">fully extracted</span>
+				<span className="text-muted-foreground">{t("activity.complete")}</span>
 			) : (
 				<span className="flex flex-col">
 					<span className="tabular-nums text-foreground">
-						{formatTokens(coverage.uncoveredTokens)} tok uncovered
+						{t("activity.tokens", { tokens: formatTokens(coverage.uncoveredTokens) })}
 					</span>
 					<span className="tabular-nums text-muted-foreground">
-						{coverage.uncoveredCount} message{coverage.uncoveredCount === 1 ? "" : "s"} unextracted
+						{t("activity.messages", { count: coverage.uncoveredCount })}
 					</span>
 				</span>
 			)}
@@ -304,7 +311,7 @@ export function CoverageMenuBody({
 				disabled={busy || complete}
 				className="flex items-center justify-center rounded-lg border px-2 py-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
 			>
-				{busy ? "Running" : "Extract"}
+				{busy ? t("activity.busy") : t("activity.extract")}
 			</button>
 		</div>
 	);
