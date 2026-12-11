@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Source_Sans_3 } from "next/font/google";
 import { connection } from "next/server";
+import { cookies, headers } from "next/headers";
+import { I18nProvider } from "@/components/i18n/provider";
+import { localeCookie, resolveLocale } from "@/src/core";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { AppShell, SidebarProvider } from "@/components/sidebar";
@@ -27,31 +30,36 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 	// record and the theme files are per-machine disk state — without it a
 	// prerendered route (settings) would bake the BUILD machine's record.
 	await connection();
+	const saved = (await cookies()).get(localeCookie)?.value;
+	const system = process.env.LH_SYSTEM_LOCALE || (await headers()).get("accept-language");
+	const locale = resolveLocale(saved, system);
 	const { appearance, theme, vars } = readThemeBoot();
 	return (
 		<html
-			lang="en"
+			lang={locale}
 			className={`${theme.mode} ${ui.variable} ${prose.variable}`}
 			style={vars as React.CSSProperties}
 			suppressHydrationWarning
 		>
 			<body className="min-h-dvh antialiased">
-			{/* The notification channel rides OUTSIDE everything: sidebar, dock,
-				 and pages all subscribe as the polls retire (push S3, 2026-10-02). */}
-			<ServerEventsProvider>
-				<PluginsProvider>
-					<AppearanceProvider initialAppearance={appearance} initialTheme={theme}>
-						<SidebarProvider>
-							<ActivityProvider>
-								<AppShell>{children}</AppShell>
-							</ActivityProvider>
-						</SidebarProvider>
-					</AppearanceProvider>
-				</PluginsProvider>
-			</ServerEventsProvider>
-			{/* Auto-update banner (Wave C): fixed card, Electron-only pushes. */}
-			<UpdateBanner />
-		</body>
+				<I18nProvider initialLocale={locale}>
+					{/* The notification channel rides OUTSIDE everything: sidebar, dock,
+						 and pages all subscribe as the polls retire (push S3, 2026-10-02). */}
+					<ServerEventsProvider>
+						<PluginsProvider>
+							<AppearanceProvider initialAppearance={appearance} initialTheme={theme}>
+								<SidebarProvider>
+									<ActivityProvider>
+										<AppShell>{children}</AppShell>
+									</ActivityProvider>
+								</SidebarProvider>
+							</AppearanceProvider>
+						</PluginsProvider>
+					</ServerEventsProvider>
+					{/* Auto-update banner (Wave C): fixed card, Electron-only pushes. */}
+					<UpdateBanner />
+				</I18nProvider>
+			</body>
 		</html>
 	);
 }

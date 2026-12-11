@@ -16,6 +16,7 @@
  */
 
 export * from "./contracts.ts";
+export { createTranslator, localeCookie, resolveLocale, type Locale } from "../i18n/index.ts";
 export { embedLearnerImage } from "./learner-image-svg.ts";
 export * from "./ports.ts";
 export * from "./chains.ts";
