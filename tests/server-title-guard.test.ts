@@ -95,7 +95,7 @@ async function serverLaunch(platform: string) {
 	const child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter() });
 	const context = {
 		require: (id: string) => id === "electron" ? {
-			app: { setName() {}, requestSingleInstanceLock: () => false, quit() {}, getPath: () => "/fixture/user-data" },
+			app: { setName() {}, requestSingleInstanceLock: () => false, quit() {}, getSystemLocale: () => "ru-RU", getPath: () => "/fixture/user-data" },
 		} : id === "node:child_process" ? {
 			spawn(binary: string, args: string[], options: typeof launch.options) {
 				launch = JSON.parse(JSON.stringify({ binary, args, options }));
@@ -123,6 +123,7 @@ describe("backend-only preload wiring and packaging", () => {
 			assert.equal(launch.options.env.NODE_OPTIONS, undefined, "do not add NODE_OPTIONS to the child environment");
 			assert.equal(launch.options.env.ELECTRON_RUN_AS_NODE, "1");
 			assert.equal(launch.options.env.LH_DESKTOP_SERVER, "1");
+			assert.equal(launch.options.env.LH_SYSTEM_LOCALE, "ru-RU");
 			assert.equal(launch.options.env.LH_DATA_DIR, path.join("/fixture/user-data", "data"));
 			assert.equal(launch.options.env.LH_AUTH_FILE, path.join("/fixture/user-data", "auth.json"));
 			assert.equal(launch.options.env.PORT, "54321");
