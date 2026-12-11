@@ -1,0 +1,15 @@
+export const settings = {
+	"settings.language": "Interface language",
+	"settings.general": "General",
+	"settings.keys": "Providers",
+	"settings.agent": "Agent",
+	"settings.appearance": "Appearance",
+	"settings.graph": "Graph",
+	"settings.keyboard": "Keyboard",
+	"settings.corePlugins": "Core plugins",
+	"settings.plugins": "Community plugins",
+	"settings.close": "Close settings",
+	"settings.sections": "Settings sections",
+	"settings.loading": "Loading settings…",
+	"settings.error": "Settings could not be loaded — refresh to retry.",
+} as const;

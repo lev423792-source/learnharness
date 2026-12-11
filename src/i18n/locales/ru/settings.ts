@@ -1,0 +1,15 @@
+export const settings = {
+	"settings.language": "Язык интерфейса",
+	"settings.general": "Общие",
+	"settings.keys": "Провайдеры",
+	"settings.agent": "Агент",
+	"settings.appearance": "Оформление",
+	"settings.graph": "Граф",
+	"settings.keyboard": "Клавиатура",
+	"settings.corePlugins": "Встроенные плагины",
+	"settings.plugins": "Плагины сообщества",
+	"settings.close": "Закрыть настройки",
+	"settings.sections": "Разделы настроек",
+	"settings.loading": "Загрузка настроек…",
+	"settings.error": "Не удалось загрузить настройки. Обновите страницу, чтобы повторить попытку.",
+} as const;
