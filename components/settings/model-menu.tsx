@@ -19,6 +19,7 @@
  * menu is open.
  */
 
+import { createTranslator } from "@/src/core";
 import { useI18n } from "../i18n/provider.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { ModelCatalogEntry } from "@/src/core";
@@ -26,8 +27,21 @@ import { CLAUDE_CODE_PROVIDER, CUSTOM_PROVIDER, fuzzyScore, subscriptionLabel } 
 import { formatTokens } from "@/components/usage-format";
 import { SearchMenuList } from "./search-menu-list";
 
-function priceLabel(cost: ModelCatalogEntry["cost"]): string {
-	if (!cost) return "Unpriced";
+export function thinkingLabel(level: string, t: ReturnType<typeof createTranslator>) {
+	switch (level) {
+		case "off": return t("preferences.thinkingOff");
+		case "minimal": return t("preferences.thinkingMinimal");
+		case "low": return t("preferences.thinkingLow");
+		case "medium": return t("preferences.thinkingMedium");
+		case "high": return t("preferences.thinkingHigh");
+		case "xhigh": return t("preferences.thinkingXhigh");
+		case "max": return t("preferences.thinkingMax");
+		default: return level;
+	}
+}
+
+function priceLabel(cost: ModelCatalogEntry["cost"], tr = createTranslator("en")): string {
+	if (!cost) return tr("preferences.unpriced");
 	const fmt = (n: number) => `$${n < 1 ? n.toFixed(2).replace(/0$/, "") : n.toFixed(2)}`;
 	return `${fmt(cost.input)}/${fmt(cost.output)}`;
 }
@@ -88,7 +102,7 @@ export function ModelMenuList({
 					<span className="flex items-center justify-between gap-2">
 						<span className="truncate text-card-foreground">{m.name}</span>
 						<span className="shrink-0 tabular-nums text-muted-foreground" title={m.provider === CLAUDE_CODE_PROVIDER ? t("controls.billing") : subscriptionLabel(`${m.provider}:${m.id}`) ? t("controls.subscription") : m.cost ? t("controls.price") : t("controls.priceUnavailable")}>
-							{m.provider === CLAUDE_CODE_PROVIDER ? t("controls.cli") : subscriptionLabel(`${m.provider}:${m.id}`) ?? priceLabel(m.cost)}
+							{m.provider === CLAUDE_CODE_PROVIDER ? t("controls.cli") : subscriptionLabel(`${m.provider}:${m.id}`) ?? priceLabel(m.cost, t)}
 						</span>
 					</span>
 					<span className="flex items-center justify-between gap-2 text-muted-foreground">
@@ -136,7 +150,7 @@ export function ThinkingMenuList({
 							level === effectiveLevel ? "bg-muted/60 text-card-foreground" : "text-card-foreground"
 						}`}
 					>
-						<span>{level}</span>
+						<span>{thinkingLabel(level, t)}</span>
 						{level === effectiveLevel && <span aria-hidden>✓</span>}
 					</button>
 				))
@@ -160,6 +174,7 @@ export function ProviderMenuList({
 	providers: { id: string; envVar: string; label: string }[];
 	onPick: (provider: { id: string; envVar: string; label: string }) => void;
 }) {
+	const { t: tr } = useI18n();
 	const [query, setQuery] = useState("");
 	const [menuIdx, setMenuIdx] = useState<number | null>(null);
 	const searchRef = useRef<HTMLInputElement>(null);
@@ -209,11 +224,11 @@ export function ProviderMenuList({
 						}
 					}
 				}}
-				placeholder="Search providers…"
+				placeholder={tr("preferences.searchProviders")}
 				className="lh-input mb-1.5 w-full rounded-lg border bg-background px-2 py-1.5 text-foreground outline-none focus:ring-1 focus:ring-ring"
 			/>
 			{results.length === 0 && (
-				<div className="px-2 py-3 text-center text-muted-foreground">No providers match.</div>
+				<div className="px-2 py-3 text-center text-muted-foreground">{tr("preferences.noProvidersMatch")}</div>
 			)}
 			<ul ref={listRef} data-testid="provider-list" className="flex max-h-72 flex-col overflow-y-auto px-1">
 				{results.map((p, i) => (
@@ -290,6 +305,7 @@ export function FontMenuList({
 	/** Quiet footer note under the list. */
 	footer?: string;
 }) {
+	const { t: tr } = useI18n();
 	const [query, setQuery] = useState("");
 	const [menuIdx, setMenuIdx] = useState<number | null>(null);
 	const searchRef = useRef<HTMLInputElement>(null);
@@ -339,10 +355,10 @@ export function FontMenuList({
 						}
 					}
 				}}
-				placeholder="Search fonts…"
+				placeholder={tr("preferences.searchFonts")}
 				className="lh-input mb-1.5 w-full rounded-lg border bg-background px-2 py-1.5 text-foreground outline-none focus:ring-1 focus:ring-ring"
 			/>
-			{!families && <div className="px-2 py-3 text-center text-muted-foreground">Loading fonts…</div>}
+			{!families && <div className="px-2 py-3 text-center text-muted-foreground">{tr("preferences.loadingFonts")}</div>}
 			<ul ref={listRef} data-testid="font-list" className="flex max-h-72 flex-col overflow-y-auto px-1">
 				{families &&
 					results.map((family, i) => {
@@ -376,8 +392,8 @@ export function FontMenuList({
 								menuIdx === 0 ? "bg-accent/40 ring-1 ring-inset ring-border" : ""
 							}`}
 						>
-							<span className="truncate text-card-foreground">Use “{customFamily}”</span>
-							<span className="shrink-0 text-muted-foreground">custom</span>
+							<span className="truncate text-card-foreground">{tr("preferences.use", { font: customFamily })}</span>
+							<span className="shrink-0 text-muted-foreground">{tr("preferences.custom")}</span>
 						</button>
 					</li>
 				)}
