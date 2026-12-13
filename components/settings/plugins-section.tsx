@@ -128,7 +128,15 @@ function PluginRow({ plugin, onSettings }: { plugin: FrontendPlugin; onSettings:
 		{community && info.repository && <Button variant="outline" size="sm" aria-label={tr("preferences.uninstallName", { name })} title={info.enabled ? tr("preferences.disableThePluginBeforeUninstalling") : tr("preferences.uninstallTheBuildAndKeep")} disabled={!manager || !snapshot.catalogUninstallableIds?.includes(info.id) || snapshot.catalogOperation?.phase === "pending" || plugin.busy} onClick={() => void manager?.uninstallFromCatalog(info)}>{tr("preferences.uninstall")}</Button>}
 		<PluginEnableControls plugin={plugin} onSettings={onSettings} />
 	</div>;
-	const description = info.manifest?.description;
+	const descriptions = {
+		"coding-questions": "preferences.aboutCodingQuestions",
+		"drawing-pad": "preferences.aboutDrawingPad",
+		"flashcards": "preferences.aboutFlashcards",
+		"rich-code-blocks": "preferences.aboutRichCodeBlocks",
+	} as const;
+	const description = !community && Object.hasOwn(descriptions, info.id)
+		? tr(descriptions[info.id as keyof typeof descriptions])
+		: info.manifest?.description;
 	return <div className="border-t border-border/60 pt-3" data-testid={`plugin-${info.id}`}>
 		{community ? <div className="flex items-start justify-between gap-4">
 			<div className="min-w-0 font-prose">

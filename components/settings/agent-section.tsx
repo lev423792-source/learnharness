@@ -395,7 +395,7 @@ export function AgentSection({
 	/** Writes the whole compaction section (replace-PUT discipline). */
 	onCompactionChange: (next: CompactionSettings) => boolean | Promise<boolean>;
 }) {
-	const { t: tr } = useI18n();
+	const { t: tr, locale } = useI18n();
 	const toolNames = { research: tr("preferences.research"), demo: tr("preferences.demo"), visual: tr("preferences.visual"), pdf: tr("preferences.pdf") };
 	const { catalog: body, failed: catalogFailed, refresh: refreshCatalog } = useModelCatalog();
 	const catalog = body?.models;
@@ -671,7 +671,7 @@ export function AgentSection({
 								/>
 								{advancedModels && <MenuTrigger
 									value={cacheRetentionLabel(override?.cacheRetention, tr)}
-									emptyLabel="Cache: default"
+									emptyLabel={cacheRetentionLabel(undefined, tr)}
 									ariaLabel={tr("preferences.slotCacheRetention", { slot: tr(SLOT_META[slot].label) })}
 									testid={`slot-cache-${slot}`}
 									open={thisMenuOpen === "cache"}
@@ -768,7 +768,7 @@ export function AgentSection({
 							step={1}
 							value={String(agent?.workerRequestConcurrency ?? "")}
 							placeholder={String(resolvedAgent.workerRequestConcurrency)}
-							ariaLabel="Concurrent worker requests"
+							ariaLabel={tr("preferences.concurrentWorkerRequests")}
 							testid="input-worker-request-concurrency"
 							onCommit={(value) => {
 								const next = composeWorkerRequestConcurrency(agent, value);
@@ -882,20 +882,30 @@ export function AgentSection({
 				})()}
 				{(() => {
 					const engine = agent?.search?.engine ?? null;
+					const pinned = SEARCH_ENGINES.find(item => item.id === engine);
+					const current = SEARCH_ENGINES.find(item => item.id === search?.engine);
+					let hint = search?.reason;
+					if (locale === "ru" && search) {
+						if (search.available && current) {
+							hint = tr(pinned ? "preferences.searchChosen" : "preferences.searchAuto", { engine: current.label });
+						} else if (!search.available) {
+							hint = pinned ? tr("preferences.pinnedMissing", { engine: pinned.label, key: pinned.envVar }) : tr("preferences.searchMissing");
+						}
+					}
 					const anyKey = SEARCH_ENGINES.some(({ id }) => engineKeys[id] === true);
 					const open = openMenu?.target === "search";
 					return (
 						<SettingsRow
 							label={tr("preferences.searchEngine")}
-							hint={search?.reason ?? undefined}
+							hint={hint}
 							testid="search-engine-row"
 							dimmed={!anyKey}
 						>
 							<span ref={open ? menuAnchorRef : undefined} className="relative flex items-center gap-2">
 								<MenuTrigger
-									value={SEARCH_ENGINES.find(({ id }) => id === engine)?.label ?? ""}
-									emptyLabel="Automatic"
-									ariaLabel="Search engine"
+									value={pinned?.label ?? ""}
+									emptyLabel={tr("preferences.automatic")}
+									ariaLabel={tr("preferences.searchEngine")}
 									testid="search-engine-trigger"
 									open={open}
 									onClick={() => setOpenMenu(open ? null : { target: "search", kind: "engine" })}
@@ -938,7 +948,7 @@ export function AgentSection({
 						type="number"
 						value={String(compaction?.thresholdTokens ?? "")}
 						placeholder={String(resolvedCompaction.thresholdTokens)}
-						ariaLabel="compaction threshold"
+						ariaLabel={tr("preferences.ariaCompaction")}
 						testid="input-compaction-threshold"
 						onCommit={(v) => {
 							// Empty = factory default (the budget row's discipline):
@@ -1000,7 +1010,7 @@ export function AgentSection({
 				)}
 			</SettingsGroup>
 			{openSegment && <PromptSegmentDialog
-				name={promptSegmentName(openSegment.info.path)} returnFocusFallback={openSegment.row} source={openSegment.info.sourceText} override={openSegment.info.overrideText} mode={openSegment.mode}
+				name={promptSegmentName(openSegment.info.path, tr)} returnFocusFallback={openSegment.row} source={openSegment.info.sourceText} override={openSegment.info.overrideText} mode={openSegment.mode}
 				onSave={(text, writeText) => saveSegment(openSegment.info.path, text, writeText)}
 				onDelete={() => deleteSegment(openSegment.info.path)}
 				onClose={() => setOpenSegment(null)}

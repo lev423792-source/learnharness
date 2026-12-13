@@ -1,14 +1,39 @@
 "use client";
 
+import type { createTranslator } from "@/src/core";
 import { useI18n } from "../i18n/provider.tsx";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Toggle } from "./controls";
 
-export function promptSegmentName(path: string): string {
+const segmentLabels = {
+	"Base": "preferences.promptBase",
+	"Doctrine": "preferences.promptDoctrine",
+	"Probe doctrine": "preferences.promptProbeDoctrine",
+	"Voice": "preferences.promptVoice",
+	"Accuracy": "preferences.promptAccuracy",
+	"Mental model": "preferences.promptMentalModel",
+	"Question tools": "preferences.promptQuestionTools",
+	"Confidence": "preferences.promptConfidence",
+	"Learner files": "preferences.promptLearnerFiles",
+	"Side conversations": "preferences.promptSideConversations",
+	"Formatting": "preferences.promptFormatting",
+	"Method": "preferences.promptMethod",
+	"Planning": "preferences.promptPlanning",
+	"Teaching": "preferences.promptTeaching",
+	"Predictions": "preferences.promptPredictions",
+	"Question principles": "preferences.promptQuestionPrinciples",
+	"Jobs": "preferences.promptJobs",
+	"Demos": "preferences.promptDemos",
+	"Images": "preferences.promptImages",
+} as const;
+
+export function promptSegmentName(path: string, tr?: ReturnType<typeof createTranslator>): string {
 	const name = (path.split("/").at(-1) ?? "").replace(/\.[^.]+$/, "").replace(/^[\d-]+/, "").replace(/-+/g, " ");
-	return name.charAt(0).toUpperCase() + name.slice(1);
+	const title = name.charAt(0).toUpperCase() + name.slice(1);
+	const key = Object.hasOwn(segmentLabels, title) ? segmentLabels[title as keyof typeof segmentLabels] : undefined;
+	return tr && key ? tr(key) : title;
 }
 
 export function PromptSegmentRow({ path, usageHint, hasOverride, enabled, busy, switching, error, onView, onEdit, onToggle }: {
@@ -24,7 +49,7 @@ export function PromptSegmentRow({ path, usageHint, hasOverride, enabled, busy, 
 	onToggle: (enabled: boolean) => void;
 }) {
 	const { t: tr } = useI18n();
-	const name = promptSegmentName(path);
+	const name = promptSegmentName(path, tr);
 	const row = useRef<HTMLDivElement>(null);
 	return <div ref={row} role="group" aria-label={name} tabIndex={-1} data-testid={`prompt-segment-${path}`} className="border-t border-border/50 py-2 font-ui focus-visible:outline-1 focus-visible:outline-ring">
 		<div data-testid={`prompt-row-${path}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

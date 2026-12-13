@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nProvider } from "../components/i18n/provider.tsx";
 import { createTranslator } from "../src/i18n/index.ts";
+import { promptSegmentName } from "../components/settings/prompt-segment-row.tsx";
 import { sectionedSegments } from "../components/settings/agent-section.tsx";
 import { CacheRetentionMenu, cacheRetentionLabel } from "../components/settings/cache-retention-menu.tsx";
 import { updateStatusText } from "../components/settings/update-settings.tsx";
@@ -12,6 +13,8 @@ import { updateStatusText } from "../components/settings/update-settings.tsx";
 const ru = createTranslator("ru");
 
 test("localized prompt sections preserve agent IDs, paths and custom text", () => {
+	assert.equal(promptSegmentName("teacher/05-method.md", ru), "Методика");
+	assert.equal(promptSegmentName("shared/10-new-topic.md", ru), "New topic");
 	const segment = { path: "shared/rules.md", sourceText: "Keep API fields", overrideText: "Do not translate", enabled: true, shared: true };
 	const view = { teacher: [segment], prober: [segment], practice: [] };
 	const sections = sectionedSegments(view, ru);
