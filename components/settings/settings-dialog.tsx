@@ -199,7 +199,7 @@ export function SettingsDialogBody({
 	 *  retargets follow it exactly like initialSection below. */
 	initialRow?: string | null;
 }) {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	const { onAppearanceChange } = useAppearance();
 	const inheritedWriteOrder = useContext(WriteOrderContext);
 	const standaloneWriteOrder = useRef(newWriteOrder());
@@ -318,6 +318,7 @@ export function SettingsDialogBody({
 			body: object,
 			confirms?: (stored: UserSettings) => boolean,
 		): Promise<boolean> => {
+			const sectionLabel = locale === "en" ? section : section === "models" ? t("preferences.models") : section === "compaction" ? t("preferences.compaction") : t(`settings.${section}`);
 			const authority = writeOrder.current;
 			while (authority.promptDeletion) await authority.promptDeletion;
 			const ticket = ++authority.issued;
@@ -333,7 +334,7 @@ export function SettingsDialogBody({
 					const detail = (await res.json().catch(() => ({}))) as {
 						error?: string;
 					};
-					if (ticket === writeOrder.current.issued) setError(`${section}: ${detail.error ?? res.status}`);
+					if (ticket === writeOrder.current.issued) setError(`${sectionLabel}: ${detail.error ?? res.status}`);
 					return false;
 				}
 				// Only the acknowledged record is canonical: never substitute the
@@ -342,7 +343,7 @@ export function SettingsDialogBody({
 				const stored = reply?.settings;
 				if (!stored || typeof stored !== "object" || Array.isArray(stored) || stored.version !== 1 ||
 					!stored[section] || typeof stored[section] !== "object" || Array.isArray(stored[section])) {
-					if (ticket === writeOrder.current.issued) setError(`${section}: Could not confirm saved settings. Your input has been kept.`);
+					if (ticket === writeOrder.current.issued) setError(t("preferences.sectionCouldNotConfirmSaved", { section: sectionLabel }));
 					return false;
 				}
 				if (ticket >= writeOrder.current.acknowledged) {
@@ -357,13 +358,13 @@ export function SettingsDialogBody({
 				notifySettingsSaved(section);
 				return confirms?.(stored) ?? true;
 			} catch (error) {
-				if (ticket === writeOrder.current.issued) setError(`${section}: ${error instanceof Error ? error.message : String(error)}`);
+				if (ticket === writeOrder.current.issued) setError(`${sectionLabel}: ${error instanceof Error ? error.message : String(error)}`);
 				return false;
 			} finally {
 				authority.pendingWrites--;
 			}
 		},
-		[onAppearanceChange, writeOrder],
+		[onAppearanceChange, writeOrder, t, locale],
 	);
 
 	async function deletePromptOverride(path: string, remove: () => Promise<boolean>) {
@@ -492,7 +493,7 @@ export function SettingsDialogBody({
 					)}
 					{selected === "plugins" || selected === "core-plugins" ? <PluginsSection origin={selected === "core-plugins" ? "core" : "community"} onOpenSettings={pluginId => setActive(`plugin:${pluginId}`)} />
 						: activePlugin ? <PluginSettingsPage key={`${activePlugin.info.id}/${activePlugin.info.revision}`} plugin={activePlugin} />
-							: activePluginId !== null ? <p role="status" className="px-6 py-5 text-xs text-muted-foreground">Loading plugins…</p>
+							: activePluginId !== null ? <p role="status" className="px-6 py-5 text-xs text-muted-foreground">{t("preferences.loadingPlugins")}</p>
 								: record === undefined ? (
 						<p className="px-6 py-5 text-xs text-muted-foreground/70">
 							{t("settings.loading")}
@@ -576,7 +577,7 @@ export function SettingsDialogBody({
 							{active === "keyboard" && (
 								<SettingsSection
 									title={t("settings.keyboard")}
-									hint="Stored on this device"
+									hint={t("preferences.storedOnThisDevice")}
 									testid="section-keyboard"
 								>
 									<KeyboardSection />
