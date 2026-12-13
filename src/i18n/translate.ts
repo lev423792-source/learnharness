@@ -1,3 +1,5 @@
+import { preferences as ruPreferences } from "./locales/ru/preferences.ts";
+import { preferences as enPreferences } from "./locales/en/preferences.ts";
 import { controls as ruControls } from "./locales/ru/controls.ts";
 import { controls as enControls } from "./locales/en/controls.ts";
 import { activity as ruActivity } from "./locales/ru/activity.ts";
@@ -16,8 +18,8 @@ import { common as enCommon } from "./locales/en/common.ts";
 import { common as ruCommon } from "./locales/ru/common.ts";
 import { formatNumber } from "./format.ts";
 
-export const en = { ...enCommon, ...enSettings, ...enControls, ...enActivity, ...enDeletion, ...enSidebar, ...enHome };
-export const ru = { ...ruCommon, ...ruSettings, ...ruControls, ...ruActivity, ...ruDeletion, ...ruSidebar, ...ruHome } satisfies TranslationOf<typeof en>;
+export const en = { ...enPreferences, ...enCommon, ...enSettings, ...enControls, ...enActivity, ...enDeletion, ...enSidebar, ...enHome };
+export const ru = { ...ruPreferences, ...ruCommon, ...ruSettings, ...ruControls, ...ruActivity, ...ruDeletion, ...ruSidebar, ...ruHome } satisfies TranslationOf<typeof en>;
 export type MessageKey = keyof typeof en;
 
 export function createTranslator(locale: Locale, translations: Partial<TranslationOf<typeof en>> = ru) {
